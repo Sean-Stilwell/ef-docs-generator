@@ -76,7 +76,7 @@ public partial class MermaidGenerator
             if (p.IsForeignKey()) flags.Add("FK");
 
             var flagStr = flags.Count > 0 ? $"\"{string.Join(",", flags)}\"" : "";
-            sb.AppendLine($"        {MapType(p.ClrType)} {p.Name} {flagStr}".TrimEnd());
+            sb.AppendLine($"        {MapMermaidType(p)} {p.Name} {flagStr}".TrimEnd());
         }
 
         sb.AppendLine("    }");
@@ -155,11 +155,31 @@ public partial class MermaidGenerator
             "Guid" => "uuid",
             "Byte[]" => "binary",
             _ when underlying.IsEnum => "enum",
-            _ => underlying.Name.ToLowerInvariant()
+            _ => SanitizeTypeName(underlying.Name)
         };
     }
 
-    private static string MapType(IProperty p)
+    private static string MapMermaidType(IProperty property)
+    {
+        var clrType = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+        if (clrType.IsEnum)
+        {
+            return MapType(clrType);
+        }
+
+        var providerType = property.GetTypeMapping().Converter?.ProviderClrType;
+        return MapType(providerType ?? property.ClrType);
+    }
+
+    private static string SanitizeTypeName(string typeName)
+    {
+        var genericMarker = typeName.IndexOf('`');
+        var baseName = genericMarker >= 0 ? typeName[..genericMarker] : typeName;
+        var sanitized = SanitizeRegex().Replace(baseName, "_").ToLowerInvariant();
+        return sanitized.Length > 0 && char.IsLetter(sanitized[0]) ? sanitized : $"type_{sanitized}";
+    }
+
+    private static string MapColumnType(IProperty p)
     {
         var columnType = p.GetColumnType();
         if (!string.IsNullOrEmpty(columnType))
@@ -217,7 +237,7 @@ public partial class MermaidGenerator
             if (ExcludeAudit && IsAudit(p)) continue;
 
             var columnName = p.GetColumnName() ?? p.Name;
-            var columnType = MapType(p);
+            var columnType = MapColumnType(p);
             var nullable = p.IsNullable ? "Yes" : "No";
             var key = GetKeyInfo(p);
             var defaultValue = p.GetDefaultValueSql() ?? "";

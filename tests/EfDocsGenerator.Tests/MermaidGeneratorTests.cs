@@ -19,6 +19,8 @@ public sealed class MermaidGeneratorTests
         Assert.Contains(" Rating", output);
         Assert.Contains("uuid ExternalId", output);
         Assert.Contains("binary Payload", output);
+        Assert.Contains("string HiddenAlerts", output);
+        Assert.DoesNotContain("list`1 HiddenAlerts", output);
         Assert.Contains("blog_posts ||--o{ posts : \"BlogId\"", output);
         Assert.Contains("blog_posts ||--|| blog_profiles : \"BlogId\"", output);
     }

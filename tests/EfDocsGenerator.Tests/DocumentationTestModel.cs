@@ -16,6 +16,7 @@ internal sealed class Blog
     public decimal Rating { get; set; }
     public Guid ExternalId { get; set; }
     public byte[] Payload { get; set; } = [];
+    public List<string> HiddenAlerts { get; set; } = [];
     public DateTime CreatedAt { get; set; }
     public Address Address { get; set; } = new();
     public BlogProfile? Profile { get; set; }
@@ -71,6 +72,10 @@ internal sealed class DocumentationTestContext(DbContextOptions<DocumentationTes
             entity.Property(blog => blog.Name).IsRequired();
             entity.Property(blog => blog.Rating).HasColumnType("decimal(10,2)");
             entity.Property(blog => blog.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(blog => blog.HiddenAlerts)
+                .HasConversion(
+                    values => string.Join(',', values),
+                    value => value.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList());
             entity.HasIndex(blog => blog.Name).IsUnique().HasDatabaseName("IX_blog-posts_Name");
             entity.OwnsOne(blog => blog.Address, owned =>
             {
