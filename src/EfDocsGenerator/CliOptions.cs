@@ -105,7 +105,6 @@ public class CliOptions
               -a, --assembly <path>        Path to the assembly containing DbContext
 
             Optional:
-              -s, --startup-assembly <path>  Path to startup assembly (for design-time services)
               -c, --context <name>         DbContext class name (auto-detected if only one exists)
               -o, --output <path>          Output path for Mermaid ER diagram (default: schema.md)
               -d, --docs <path>            Output directory for entity docs (default: docs/entities)
@@ -125,18 +124,18 @@ public class CliOptions
 
             Examples:
               # Generate docs from a compiled assembly
-              ef-docs -a ./bin/Debug/net8.0/MyApp.dll
+              ef-docs -a ./bin/Debug/net10.0/MyApp.dll
 
               # Specify context when multiple exist
-              ef-docs -a ./bin/Debug/net8.0/MyApp.dll -c MyDbContext
+              ef-docs -a ./bin/Debug/net10.0/MyApp.dll -c MyDbContext
 
               # Custom output locations
-              ef-docs -a ./bin/Debug/net8.0/MyApp.dll -o docs/schema.md -d docs/entities
+              ef-docs -a ./bin/Debug/net10.0/MyApp.dll -o docs/schema.md -d docs/entities
 
               # List available contexts
-              ef-docs -a ./bin/Debug/net8.0/MyApp.dll --list-contexts
+              ef-docs -a ./bin/Debug/net10.0/MyApp.dll --list-contexts
 
-            For more information, visit: https://github.com/Famick-com/ef-docs-generator
+            For more information, visit: https://github.com/Sean-Stilwell/ef-docs-generator
             """);
     }
 }
