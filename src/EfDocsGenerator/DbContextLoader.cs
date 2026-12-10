@@ -84,6 +84,15 @@ public class DbContextLoader : IDisposable
     {
         if (name.Name == null) return null;
 
+        // Reuse assemblies already loaded by the tool so shared contracts such as
+        // EF Core's DbContext retain the same type identity across load contexts.
+        var sharedAssembly = AssemblyLoadContext.Default.Assemblies
+            .FirstOrDefault(a => AssemblyName.ReferenceMatchesDefinition(a.GetName(), name));
+        if (sharedAssembly != null)
+        {
+            return sharedAssembly;
+        }
+
         // First check the assembly directory
         var localPath = Path.Combine(_assemblyDir, $"{name.Name}.dll");
         if (File.Exists(localPath))

@@ -4,14 +4,15 @@
 
 The solution is a .NET 10 command-line tool. Production code lives in `src/EfDocsGenerator/`: `Program.cs` coordinates execution, `CliOptions.cs` parses and validates arguments, `DbContextLoader.cs` loads target assemblies and creates EF Core contexts, and `MermaidGenerator.cs` writes diagrams and entity documentation. Shared target-framework and package versions are defined in `Directory.Build.props` and `Directory.Packages.props`; update those files rather than duplicating versions in the project file. Build artifacts under `bin/` and `obj/` are generated and must not be committed.
 
-There is currently no test project. Add tests under `tests/EfDocsGenerator.Tests/` and include the project in `EfDocsGenerator.sln`.
+Tests live in `tests/EfDocsGenerator.Tests/`; compiled loader fixtures live in `tests/EfDocsGenerator.TestModels/`. Keep both projects in `EfDocsGenerator.sln`.
 
 ## Build, Test, and Development Commands
 
 - `dotnet restore EfDocsGenerator.sln` restores centrally managed NuGet packages.
 - `dotnet build EfDocsGenerator.sln` compiles the tool in Debug mode.
 - `dotnet run --project src/EfDocsGenerator -- --help` runs the CLI locally; arguments after `--` are passed to `ef-docs`.
-- `dotnet test EfDocsGenerator.sln` runs all test projects once tests exist.
+- `dotnet test EfDocsGenerator.sln` runs all test projects.
+- `dotnet test EfDocsGenerator.sln --coverage --coverage-output-format cobertura` runs tests and writes Cobertura coverage under `TestResults/`.
 - `dotnet format EfDocsGenerator.sln --verify-no-changes` checks formatting before submission.
 - `dotnet pack src/EfDocsGenerator/EfDocsGenerator.csproj -c Release` validates NuGet tool packaging.
 

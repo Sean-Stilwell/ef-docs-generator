@@ -78,7 +78,7 @@ public class CliOptions
 
     public bool Validate(out string error)
     {
-        if (string.IsNullOrEmpty(AssemblyPath) && !ListContexts)
+        if (string.IsNullOrEmpty(AssemblyPath))
         {
             error = "Error: --assembly is required. Use --help for usage information.";
             return false;
