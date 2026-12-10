@@ -136,7 +136,7 @@ public class CliOptions
               # List available contexts
               ef-docs -a ./bin/Debug/net8.0/MyApp.dll --list-contexts
 
-            For more information, visit: https://github.com/miketherien/ef-docs-generator
+            For more information, visit: https://github.com/Famick-com/ef-docs-generator
             """);
     }
 }

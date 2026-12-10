@@ -21,14 +21,14 @@ A .NET 10 tool that generates documentation from Entity Framework Core models, i
 ### As a Global Tool
 
 ```bash
-dotnet tool install -g EfDocsGenerator
+dotnet tool install -g EfModelDocs.Tool
 ```
 
 ### As a Local Tool
 
 ```bash
 dotnet new tool-manifest # if you don't have one
-dotnet tool install EfDocsGenerator
+dotnet tool install EfModelDocs.Tool
 ```
 
 ## Usage
@@ -190,7 +190,7 @@ dotnet build
 dotnet pack
 
 # Install locally for testing
-dotnet tool install --global --add-source ./src/EfDocsGenerator/nupkg EfDocsGenerator
+dotnet tool install --global --add-source ./src/EfDocsGenerator/nupkg EfModelDocs.Tool
 ```
 
 ## License
