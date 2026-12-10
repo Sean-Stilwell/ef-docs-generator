@@ -1,0 +1,64 @@
+name: Continuous integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+  NUGET_XMLDOC_MODE: skip
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Build, test, and validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore EfDocsGenerator.sln
+
+      - name: Verify formatting
+        run: dotnet format EfDocsGenerator.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: >-
+          dotnet build EfDocsGenerator.sln
+          -c Release
+          --no-restore
+          --property:TreatWarningsAsErrors=true
+          --property:WarningsNotAsErrors=NU1902%3BNU1903
+
+      - name: Test
+        run: >-
+          dotnet test EfDocsGenerator.sln
+          -c Release
+          --no-restore
+          --no-build
+          --coverage
+          --coverage-output-format cobertura
+
+      - name: Validate package
+        run: >-
+          dotnet pack src/EfDocsGenerator/EfDocsGenerator.csproj
+          -c Release
+          --no-restore
+          --no-build
+          --output artifacts
+          --property:TreatWarningsAsErrors=true
+          --property:WarningsNotAsErrors=NU1902%3BNU1903
