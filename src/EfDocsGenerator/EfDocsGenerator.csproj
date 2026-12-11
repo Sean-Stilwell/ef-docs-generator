@@ -10,7 +10,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ef-docs</ToolCommandName>
     <PackageId>EfModelDocs.Tool</PackageId>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <Authors>Sean Stilwell</Authors>
     <Description>Generate documentation from Entity Framework Core models including Mermaid ER diagrams and per-entity markdown files.</Description>
     <PackageTags>efcore;entityframework;documentation;mermaid;diagram;database</PackageTags>
