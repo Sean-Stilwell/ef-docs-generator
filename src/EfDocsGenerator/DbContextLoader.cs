@@ -10,20 +10,31 @@ public class DbContextLoader : IDisposable
     private readonly AssemblyLoadContext _loadContext;
     private readonly Assembly _assembly;
     private readonly string _assemblyDir;
+    private readonly bool _ownsLoadContext;
     private readonly Dictionary<string, string> _depsAssemblyPaths = new(StringComparer.OrdinalIgnoreCase);
 
     public DbContextLoader(string assemblyPath)
+        : this(assemblyPath, null)
+    {
+    }
+
+    internal DbContextLoader(string assemblyPath, AssemblyLoadContext? loadContext)
     {
         var fullPath = Path.GetFullPath(assemblyPath);
         _assemblyDir = Path.GetDirectoryName(fullPath)!;
 
-        // Parse deps.json to find NuGet package paths
-        LoadDepsJson(fullPath);
-
-        _loadContext = new AssemblyLoadContext("DbContextLoader", isCollectible: true);
-
-        // Add resolver for dependencies
-        _loadContext.Resolving += ResolveAssembly;
+        if (loadContext == null)
+        {
+            LoadDepsJson(fullPath);
+            _loadContext = new AssemblyLoadContext("DbContextLoader", isCollectible: true);
+            _loadContext.Resolving += ResolveAssembly;
+            _ownsLoadContext = true;
+        }
+        else
+        {
+            _loadContext = loadContext;
+            _ownsLoadContext = false;
+        }
 
         _assembly = _loadContext.LoadFromAssemblyPath(fullPath);
     }
@@ -121,9 +132,32 @@ public class DbContextLoader : IDisposable
     {
         var dbContextType = typeof(DbContext);
 
-        return _assembly.GetTypes()
+        return GetAssemblyTypes()
             .Where(t => t.IsClass && !t.IsAbstract && dbContextType.IsAssignableFrom(t))
             .ToList();
+    }
+
+    private IReadOnlyList<Type> GetAssemblyTypes()
+    {
+        try
+        {
+            return _assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException exception)
+        {
+            var loaderErrors = exception.LoaderExceptions
+                .Where(error => error != null)
+                .Select(error => error!.Message)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            var details = loaderErrors.Length == 0
+                ? "No loader details were provided."
+                : string.Join(Environment.NewLine, loaderErrors.Select(error => $"- {error}"));
+
+            throw new InvalidOperationException(
+                $"Unable to inspect types in '{_assembly.Location}'. Loader errors:{Environment.NewLine}{details}",
+                exception);
+        }
     }
 
     public DbContext CreateDbContext(string? contextName = null)
@@ -162,7 +196,7 @@ public class DbContextLoader : IDisposable
     private DbContext CreateDbContextInstance(Type contextType)
     {
         // Try to find a design-time factory first
-        var factoryType = _assembly.GetTypes()
+        var factoryType = GetAssemblyTypes()
             .FirstOrDefault(t =>
                 t.GetInterfaces().Any(i =>
                     i.IsGenericType &&
@@ -274,6 +308,10 @@ public class DbContextLoader : IDisposable
 
     public void Dispose()
     {
-        _loadContext.Unload();
+        if (_ownsLoadContext)
+        {
+            _loadContext.Resolving -= ResolveAssembly;
+            _loadContext.Unload();
+        }
     }
 }

@@ -7,6 +7,9 @@ A .NET 10 tool that generates documentation from Entity Framework Core models, i
 - .NET 10 SDK or later
 - Target assembly must be built for .NET 10
 
+Build the target project before running the tool. Dependencies are resolved from
+the target build output, its `.deps.json` file, and the global NuGet package cache.
+
 ## Features
 
 - **Mermaid ER Diagrams** - Generates entity-relationship diagrams in Mermaid format, viewable on GitHub, GitLab, and other markdown renderers
@@ -14,6 +17,8 @@ A .NET 10 tool that generates documentation from Entity Framework Core models, i
 - **Notes Preservation** - User-added notes in entity docs are preserved when regenerating
 - **Multiple DbContext Support** - Auto-detects or lets you specify which DbContext to document
 - **Flexible Instantiation** - Works with design-time factories, parameterless constructors, or DbContextOptions constructors
+- **Dependency-Aware Loading** - Uses the target assembly's dependency graph, allowing compatible projects to use different dependency versions from the tool
+- **Value Converter Support** - Renders converted properties using Mermaid-safe provider types
 - **Configurable Output** - Options for table names vs entity names, audit column exclusion, and more
 
 ## Installation
@@ -55,7 +60,6 @@ ef-docs -a ./bin/Debug/net10.0/MyApp.dll --no-entity-docs
 | Option | Short | Description | Default |
 |--------|-------|-------------|---------|
 | `--assembly` | `-a` | Path to assembly containing DbContext (required) | |
-| `--startup-assembly` | `-s` | Path to startup assembly for design-time services | |
 | `--context` | `-c` | DbContext class name (auto-detected if only one) | |
 | `--output` | `-o` | Output path for Mermaid ER diagram | `schema.md` |
 | `--docs` | `-d` | Output directory for entity documentation | `docs/entities` |
@@ -172,7 +176,7 @@ Add documentation generation to your build pipeline:
   run: |
     dotnet tool restore
     dotnet build
-    dotnet ef-docs -a ./src/MyApp/bin/Debug/net10.0/MyApp.dll -o docs/schema.md -d docs/entities
+    dotnet tool run ef-docs -a ./src/MyApp/bin/Debug/net10.0/MyApp.dll -o docs/schema.md -d docs/entities
 
 - name: Commit documentation changes
   uses: stefanzweifel/git-auto-commit-action@v5
@@ -184,13 +188,13 @@ Add documentation generation to your build pipeline:
 ## Building from Source
 
 ```bash
-git clone https://github.com/Famick-com/ef-docs-generator.git
+git clone https://github.com/Sean-Stilwell/ef-docs-generator.git
 cd ef-docs-generator
 dotnet build
-dotnet pack
+dotnet pack -c Release -o ./artifacts
 
 # Install locally for testing
-dotnet tool install --global --add-source ./src/EfDocsGenerator/nupkg EfModelDocs.Tool
+dotnet tool install --global --add-source ./artifacts EfModelDocs.Tool
 ```
 
 ## License

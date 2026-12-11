@@ -22,7 +22,17 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/EfDocsGenerator/EfDocsGenerator.csproj" />
+    <ProjectReference Include="../EfDocsGenerator.CompatibilityTestModels/EfDocsGenerator.CompatibilityTestModels.csproj"
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="../EfDocsGenerator.TestModels/EfDocsGenerator.TestModels.csproj" />
   </ItemGroup>
+
+  <Target Name="CopyCompatibilityTestModels" AfterTargets="Build">
+    <ItemGroup>
+      <CompatibilityModelFiles Include="../EfDocsGenerator.CompatibilityTestModels/bin/$(Configuration)/$(TargetFramework)/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CompatibilityModelFiles)"
+          DestinationFiles="@(CompatibilityModelFiles->'$(OutDir)CompatibilityModels/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
 
 </Project>
