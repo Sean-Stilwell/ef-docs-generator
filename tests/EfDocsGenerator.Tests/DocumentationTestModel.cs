@@ -69,7 +69,9 @@ internal sealed class DocumentationTestContext(DbContextOptions<DocumentationTes
         {
             entity.ToTable("blog-posts", "app");
             entity.HasKey(blog => blog.Id);
-            entity.Property(blog => blog.Name).IsRequired();
+            entity.Property(blog => blog.Name)
+                .IsRequired()
+                .HasComment("The blog display name.");
             entity.Property(blog => blog.Rating).HasColumnType("decimal(10,2)");
             entity.Property(blog => blog.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(blog => blog.HiddenAlerts)

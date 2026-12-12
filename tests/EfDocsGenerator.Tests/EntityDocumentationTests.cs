@@ -19,6 +19,7 @@ public sealed class EntityDocumentationTests
         Assert.Contains("**Entity:** `Blog`", blog);
         Assert.Contains("## Primary Key", blog);
         Assert.Contains("- `Id`", blog);
+        Assert.Contains("| `Name` | `TEXT` | No |  |  | The blog display name. |", blog);
         Assert.Contains("| `Rating` | `decimal(10,2)` | No", blog);
         Assert.Contains("| `CreatedAt` | `TEXT` | No |  | CURRENT_TIMESTAMP |", blog);
         Assert.Contains("| `IX_blog-posts_Name` | `Name` | Yes |", blog);

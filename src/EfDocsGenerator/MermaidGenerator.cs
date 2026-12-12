@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace EfDocsGenerator;
@@ -191,8 +192,9 @@ public partial class MermaidGenerator
     public void GenerateEntityDocs(DbContext ctx)
     {
         Directory.CreateDirectory(DocsPath);
+        var model = ctx.GetService<IDesignTimeModel>().Model;
 
-        foreach (var entity in ctx.Model.GetEntityTypes())
+        foreach (var entity in model.GetEntityTypes())
         {
             if (!IncludeEntity(entity)) continue;
 
@@ -200,7 +202,7 @@ public partial class MermaidGenerator
             WritePreservingNotes(entity, md);
         }
 
-        GenerateIndexFile(ctx);
+        GenerateIndexFile(model);
     }
 
     private string BuildEntityMarkdown(IEntityType e)
@@ -240,9 +242,10 @@ public partial class MermaidGenerator
             var columnType = MapColumnType(p);
             var nullable = p.IsNullable ? "Yes" : "No";
             var key = GetKeyInfo(p);
-            var defaultValue = p.GetDefaultValueSql() ?? "";
+            var defaultValue = p.GetDefaultValueSql() ?? p.GetDefaultValue()?.ToString() ?? "";
+            var description = p.GetComment() ?? "";
 
-            sb.AppendLine($"| `{columnName}` | `{columnType}` | {nullable} | {key} | {defaultValue} | |");
+            sb.AppendLine($"| `{columnName}` | `{columnType}` | {nullable} | {key} | {defaultValue} | {description} |");
         }
 
         sb.AppendLine();
@@ -341,7 +344,7 @@ public partial class MermaidGenerator
     [GeneratedRegex(@"<!-- NOTES_START -->.*?<!-- NOTES_END -->", RegexOptions.Singleline)]
     private static partial Regex NotesRegex();
 
-    private void GenerateIndexFile(DbContext ctx)
+    private void GenerateIndexFile(IModel model)
     {
         var sb = new StringBuilder();
         sb.AppendLine("# Entity Documentation Index");
@@ -351,7 +354,7 @@ public partial class MermaidGenerator
         sb.AppendLine("## Entities");
         sb.AppendLine();
 
-        var entities = ctx.Model.GetEntityTypes()
+        var entities = model.GetEntityTypes()
             .Where(IncludeEntity)
             .OrderBy(e => e.GetTableName() ?? e.ClrType.Name)
             .ToList();
