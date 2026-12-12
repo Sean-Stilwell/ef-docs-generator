@@ -44,6 +44,15 @@ jobs:
             echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Verify project version matches tag
+        shell: bash
+        run: |
+          project_version="$(dotnet msbuild src/EfDocsGenerator/EfDocsGenerator.csproj -nologo -getProperty:Version)"
+          if [[ "$project_version" != "${{ steps.version.outputs.package_version }}" ]]; then
+            echo "Project version '$project_version' does not match tag version '${{ steps.version.outputs.package_version }}'." >&2
+            exit 1
+          fi
+
       - name: Restore
         run: dotnet restore EfDocsGenerator.sln
 
@@ -55,7 +64,6 @@ jobs:
           dotnet build EfDocsGenerator.sln
           -c Release
           --no-restore
-          --property:Version=${{ steps.version.outputs.package_version }}
           --property:TreatWarningsAsErrors=true
           --property:WarningsNotAsErrors=NU1902%3BNU1903
 
@@ -76,7 +84,6 @@ jobs:
           --no-build
           --output artifacts
           --include-symbols
-          --property:Version=${{ steps.version.outputs.package_version }}
           --property:SymbolPackageFormat=snupkg
           --property:TreatWarningsAsErrors=true
           --property:WarningsNotAsErrors=NU1902%3BNU1903
@@ -134,7 +141,7 @@ jobs:
           --skip-duplicate
 
   release:
-    name: Create GitHub Release
+    name: Attach packages to GitHub Release
     runs-on: ubuntu-latest
     needs: [build, publish]
     permissions:
@@ -147,7 +154,7 @@ jobs:
           name: EfModelDocs.Tool-${{ needs.build.outputs.package_version }}
           path: artifacts
 
-      - name: Create GitHub Release
+      - name: Attach packages to GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -159,9 +166,16 @@ jobs:
             prerelease_args+=(--prerelease)
           fi
 
-          gh release create "$GITHUB_REF_NAME" \
-            artifacts/*.nupkg \
-            artifacts/*.snupkg \
-            --verify-tag \
-            --generate-notes \
-            "${prerelease_args[@]}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" \
+              artifacts/*.nupkg \
+              artifacts/*.snupkg \
+              --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              artifacts/*.nupkg \
+              artifacts/*.snupkg \
+              --verify-tag \
+              --generate-notes \
+              "${prerelease_args[@]}"
+          fi

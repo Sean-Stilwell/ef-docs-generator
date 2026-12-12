@@ -185,6 +185,18 @@ Add documentation generation to your build pipeline:
     file_pattern: "docs/**/*.md"
 ```
 
+## Release Process
+
+Releases are managed by [Release Please](https://github.com/googleapis/release-please). Changes merged into `main` update an open release pull request based on Conventional Commit messages:
+
+- `fix:` produces a patch release.
+- `feat:` produces a minor release.
+- Breaking changes produce a minor release while the project is below `1.0.0`.
+
+Other changes accumulate in the release pull request without publishing immediately. Merging the release pull request updates the package version and changelog, creates the version tag and GitHub Release, and triggers the NuGet publishing workflow.
+
+The release workflow requires a fine-grained personal access token stored as the `RELEASE_PLEASE_TOKEN` Actions secret. Restrict the token to this repository and grant read/write access to contents, pull requests, and issues. NuGet publishing continues to use the `nuget` environment and trusted publishing.
+
 ## Building from Source
 
 ```bash
