@@ -240,9 +240,10 @@ public partial class MermaidGenerator
             var columnType = MapColumnType(p);
             var nullable = p.IsNullable ? "Yes" : "No";
             var key = GetKeyInfo(p);
-            var defaultValue = p.GetDefaultValueSql() ?? "";
+            var defaultValue = p.GetDefaultValueSql() ?? p.GetDefaultValue()?.ToString() ?? "";
+            var description = p.GetComment() ?? "";
 
-            sb.AppendLine($"| `{columnName}` | `{columnType}` | {nullable} | {key} | {defaultValue} | |");
+            sb.AppendLine($"| `{columnName}` | `{columnType}` | {nullable} | {key} | {defaultValue} | {description} |");
         }
 
         sb.AppendLine();
